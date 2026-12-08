@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import java.util.Map;
 
 class BuildTest {
 
@@ -16,7 +17,7 @@ class BuildTest {
 
         Weapon result = new Build(w, mods).applyMods();
 
-        assertEquals(300.0, result.baseDamage(), 1e-9);
+        assertEquals(300.0, result.totalBaseDamage(), 1e-9);
     }
 
     @Test
@@ -33,5 +34,32 @@ class BuildTest {
     void noModsLeavesWeaponUnchanged() {
         Weapon w = new Weapon(100, 1.0, 0.2, 2.0, 1.0);
         assertEquals(w, new Build(w, List.of()).applyMods());
+    }
+
+    @Test
+    void elementalBonusUsesBaseDamageThenGetsDamageMultiplier() {
+        Weapon w = new Weapon(100, 1.0, 0.2, 2.0, 1.0);
+        Build build = new Build(w,
+            List.of(new Mod("Serration", Stat.DAMAGE, 1.0)),
+            List.of(new ElementalMod("Hellfire", DamageType.HEAT, 0.5)));
+
+        Weapon result = build.applyMods();
+
+        assertEquals(200.0, result.damage().get(DamageType.IMPACT), 1e-9);
+        assertEquals(100.0, result.damage().get(DamageType.HEAT), 1e-9);
+        assertEquals(300.0, result.totalBaseDamage(), 1e-9);
+    }
+
+    @Test
+    void combinedElementAppearsAsItsOwnDamageType() {
+        Weapon w = new Weapon(100, 1.0, 0.2, 2.0, 1.0);
+        Build build = new Build(w, List.of(), List.of(
+            new ElementalMod("Hellfire", DamageType.HEAT, 0.5),
+            new ElementalMod("Cryo Rounds", DamageType.COLD, 0.25)));
+
+        Weapon result = build.applyMods();
+
+        assertEquals(75.0, result.damage().get(DamageType.BLAST), 1e-9);
+        assertEquals(175.0, result.totalBaseDamage(), 1e-9);
     }
 }

@@ -5,7 +5,7 @@ public final class DamageCalculator {
 
     public static double expectedDamagePerShot(Weapon w) {
         double critFactor = 1 + w.critChance() * (w.critMultiplier() - 1);
-        return w.baseDamage() * w.multishot() * critFactor;
+        return w.totalBaseDamage() * w.multishot() * critFactor;
     }
 
     public static double dps(Weapon w) {
